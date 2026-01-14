@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
+import Image from 'next/image'
 import {
   Settings,
   User,
@@ -19,7 +20,10 @@ import {
   EyeOff,
   Check,
   AlertTriangle,
+  Upload,
+  RotateCcw,
 } from 'lucide-react'
+import { useTheme } from '@/context/ThemeContext'
 
 type AdminUser = {
   id: string
@@ -85,11 +89,36 @@ const mockAdminUsers: AdminUser[] = [
   },
 ]
 
+const primaryColors = [
+  { color: '#0a1628', name: 'Navy Blue' },
+  { color: '#1e3a5f', name: 'Ocean Blue' },
+  { color: '#2d5a87', name: 'Sky Blue' },
+  { color: '#0d9488', name: 'Teal' },
+  { color: '#7c3aed', name: 'Purple' },
+  { color: '#dc2626', name: 'Red' },
+  { color: '#16a34a', name: 'Green' },
+  { color: '#0369a1', name: 'Cyan' },
+]
+
+const accentColors = [
+  { color: '#d4af37', name: 'Gold' },
+  { color: '#f59e0b', name: 'Amber' },
+  { color: '#ef4444', name: 'Red' },
+  { color: '#8b5cf6', name: 'Violet' },
+  { color: '#10b981', name: 'Emerald' },
+  { color: '#ec4899', name: 'Pink' },
+  { color: '#06b6d4', name: 'Cyan' },
+  { color: '#f97316', name: 'Orange' },
+]
+
 export default function SettingsPage() {
+  const { theme, updateTheme, resetTheme } = useTheme()
   const [activeTab, setActiveTab] = useState('users')
-  const [adminUsers, setAdminUsers] = useState<AdminUser[]>(mockAdminUsers)
+  const [adminUsers] = useState<AdminUser[]>(mockAdminUsers)
   const [showAddUserModal, setShowAddUserModal] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [saveMessage, setSaveMessage] = useState('')
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const tabs = [
     { id: 'users', label: 'User Management', icon: User },
@@ -116,8 +145,65 @@ export default function SettingsPage() {
     teacher: ['Class Results', 'Student Progress', 'Announcements (View)', 'Calendar (View)'],
   }
 
+  const handlePrimaryColorChange = (color: string) => {
+    updateTheme({ primaryColor: color })
+    showSaveMessage('Primary color updated!')
+  }
+
+  const handleAccentColorChange = (color: string) => {
+    updateTheme({ accentColor: color })
+    showSaveMessage('Accent color updated!')
+  }
+
+  const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        alert('Please upload an image file')
+        return
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        alert('File size must be less than 2MB')
+        return
+      }
+      
+      const reader = new FileReader()
+      reader.onload = (e) => {
+        const result = e.target?.result as string
+        updateTheme({ logo: result })
+        showSaveMessage('Logo uploaded successfully!')
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
+  const handleRemoveLogo = () => {
+    updateTheme({ logo: null })
+    showSaveMessage('Logo removed')
+  }
+
+  const handleResetTheme = () => {
+    if (confirm('Are you sure you want to reset all theme settings to default?')) {
+      resetTheme()
+      showSaveMessage('Theme reset to default!')
+    }
+  }
+
+  const showSaveMessage = (message: string) => {
+    setSaveMessage(message)
+    setTimeout(() => setSaveMessage(''), 3000)
+  }
+
   return (
     <div className="space-y-6">
+      {/* Save Message Toast */}
+      {saveMessage && (
+        <div className="fixed top-4 right-4 z-50 bg-emerald-500 text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-2 animate-slide-down">
+          <Check size={20} />
+          {saveMessage}
+        </div>
+      )}
+
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-primary-950 flex items-center gap-2">
@@ -136,9 +222,10 @@ export default function SettingsPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-colors ${
                 activeTab === tab.id
-                  ? 'bg-primary-950 text-white'
+                  ? 'text-white'
                   : 'text-gray-600 hover:bg-gray-100'
               }`}
+              style={activeTab === tab.id ? { backgroundColor: theme.primaryColor } : {}}
             >
               <tab.icon size={18} />
               <span className="font-medium">{tab.label}</span>
@@ -154,7 +241,8 @@ export default function SettingsPage() {
             <h2 className="text-lg font-bold text-primary-950">Admin Users</h2>
             <button
               onClick={() => setShowAddUserModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-primary-950 text-white rounded-xl hover:bg-primary-900 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 text-white rounded-xl hover:opacity-90 transition-colors"
+              style={{ backgroundColor: theme.primaryColor }}
             >
               <Plus size={18} />
               Add User
@@ -179,7 +267,10 @@ export default function SettingsPage() {
                     <tr key={user.id} className="hover:bg-gray-50 transition-colors">
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center text-primary-950 font-medium">
+                          <div 
+                            className="w-10 h-10 rounded-full flex items-center justify-center font-medium"
+                            style={{ backgroundColor: theme.primaryColor + '20', color: theme.primaryColor }}
+                          >
                             {user.name.split(' ').map(n => n[0]).join('')}
                           </div>
                           <div>
@@ -238,7 +329,7 @@ export default function SettingsPage() {
                     {role.replace('_', ' ')}
                   </span>
                   {role !== 'super_admin' && (
-                    <button className="text-sm text-primary-600 hover:underline">Edit</button>
+                    <button className="text-sm hover:underline" style={{ color: theme.primaryColor }}>Edit</button>
                   )}
                 </div>
                 <div className="space-y-2">
@@ -313,7 +404,11 @@ export default function SettingsPage() {
               />
             </div>
             <div className="flex justify-end">
-              <button type="button" className="px-6 py-2.5 bg-primary-950 text-white rounded-xl hover:bg-primary-900 flex items-center gap-2">
+              <button 
+                type="button" 
+                className="px-6 py-2.5 text-white rounded-xl hover:opacity-90 flex items-center gap-2"
+                style={{ backgroundColor: theme.primaryColor }}
+              >
                 <Save size={18} />
                 Save Changes
               </button>
@@ -340,12 +435,16 @@ export default function SettingsPage() {
                 <input 
                   type="checkbox" 
                   defaultChecked={item.checked}
-                  className="w-5 h-5 rounded text-primary-600 focus:ring-primary-500"
+                  className="w-5 h-5 rounded focus:ring-2"
+                  style={{ accentColor: theme.primaryColor }}
                 />
               </label>
             ))}
             <div className="flex justify-end pt-4">
-              <button className="px-6 py-2.5 bg-primary-950 text-white rounded-xl hover:bg-primary-900 flex items-center gap-2">
+              <button 
+                className="px-6 py-2.5 text-white rounded-xl hover:opacity-90 flex items-center gap-2"
+                style={{ backgroundColor: theme.primaryColor }}
+              >
                 <Save size={18} />
                 Save Settings
               </button>
@@ -356,42 +455,226 @@ export default function SettingsPage() {
 
       {/* Appearance Tab */}
       {activeTab === 'appearance' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-lg font-bold text-primary-950 mb-6">Appearance Settings</h2>
-          <div className="space-y-6 max-w-2xl">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Primary Color</label>
-              <div className="flex gap-3">
-                {['#0a1628', '#1e3a5f', '#2d5a87', '#0d9488', '#7c3aed'].map(color => (
-                  <button
-                    key={color}
-                    className="w-10 h-10 rounded-xl border-2 border-white shadow-md hover:scale-110 transition-transform"
-                    style={{ backgroundColor: color }}
-                  />
-                ))}
+        <div className="space-y-6">
+          {/* Current Theme Preview */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-bold text-primary-950">Current Theme Preview</h2>
+              <button
+                onClick={handleResetTheme}
+                className="px-4 py-2 border border-gray-200 rounded-xl hover:bg-gray-50 flex items-center gap-2 text-gray-600"
+              >
+                <RotateCcw size={18} />
+                Reset to Default
+              </button>
+            </div>
+            
+            <div className="flex flex-wrap gap-6 items-center">
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-gray-500">Primary:</span>
+                <div 
+                  className="w-12 h-12 rounded-xl shadow-md border-2 border-white"
+                  style={{ backgroundColor: theme.primaryColor }}
+                />
+                <span className="font-mono text-sm text-gray-600">{theme.primaryColor}</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-gray-500">Accent:</span>
+                <div 
+                  className="w-12 h-12 rounded-xl shadow-md border-2 border-white"
+                  style={{ backgroundColor: theme.accentColor }}
+                />
+                <span className="font-mono text-sm text-gray-600">{theme.accentColor}</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-gray-500">Logo:</span>
+                {theme.logo ? (
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-gray-100">
+                    <Image src={theme.logo} alt="Logo" width={48} height={48} className="w-full h-full object-contain" />
+                  </div>
+                ) : (
+                  <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center">
+                    <School size={24} className="text-gray-400" />
+                  </div>
+                )}
               </div>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Accent Color</label>
-              <div className="flex gap-3">
-                {['#d4af37', '#f59e0b', '#ef4444', '#8b5cf6', '#10b981'].map(color => (
-                  <button
-                    key={color}
-                    className="w-10 h-10 rounded-xl border-2 border-white shadow-md hover:scale-110 transition-transform"
-                    style={{ backgroundColor: color }}
-                  />
-                ))}
-              </div>
+
+            {/* Preview Buttons */}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button 
+                className="px-5 py-2.5 rounded-xl text-white font-medium"
+                style={{ backgroundColor: theme.primaryColor }}
+              >
+                Primary Button
+              </button>
+              <button 
+                className="px-5 py-2.5 rounded-xl text-white font-medium"
+                style={{ backgroundColor: theme.accentColor }}
+              >
+                Accent Button
+              </button>
+              <button 
+                className="px-5 py-2.5 rounded-xl font-medium border-2"
+                style={{ borderColor: theme.primaryColor, color: theme.primaryColor }}
+              >
+                Outline Button
+              </button>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Logo</label>
-              <div className="flex items-center gap-4">
-                <div className="w-20 h-20 bg-primary-100 rounded-xl flex items-center justify-center">
-                  <School size={40} className="text-primary-950" />
-                </div>
-                <button className="px-4 py-2 border border-gray-200 rounded-xl hover:bg-gray-50">
-                  Upload New Logo
+          </div>
+
+          {/* Primary Color Selection */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <h3 className="text-lg font-bold text-primary-950 mb-4">Primary Color</h3>
+            <p className="text-gray-500 text-sm mb-4">This color is used for headers, navigation, and primary buttons</p>
+            <div className="grid grid-cols-4 md:grid-cols-8 gap-3">
+              {primaryColors.map(({ color, name }) => (
+                <button
+                  key={color}
+                  onClick={() => handlePrimaryColorChange(color)}
+                  className={`group relative w-full aspect-square rounded-xl shadow-md hover:scale-110 transition-all ${
+                    theme.primaryColor === color ? 'ring-4 ring-offset-2 ring-gray-400' : ''
+                  }`}
+                  style={{ backgroundColor: color }}
+                  title={name}
+                >
+                  {theme.primaryColor === color && (
+                    <Check className="absolute inset-0 m-auto text-white" size={24} />
+                  )}
+                  <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs text-gray-500 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                    {name}
+                  </span>
                 </button>
+              ))}
+            </div>
+            
+            {/* Custom Color Picker */}
+            <div className="mt-8 flex items-center gap-4">
+              <label className="text-sm font-medium text-gray-700">Custom Color:</label>
+              <input 
+                type="color" 
+                value={theme.primaryColor}
+                onChange={(e) => handlePrimaryColorChange(e.target.value)}
+                className="w-12 h-12 rounded-lg cursor-pointer border-0"
+              />
+              <input 
+                type="text" 
+                value={theme.primaryColor}
+                onChange={(e) => {
+                  if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) {
+                    handlePrimaryColorChange(e.target.value)
+                  }
+                }}
+                className="px-3 py-2 rounded-lg border border-gray-200 font-mono text-sm w-28"
+                placeholder="#000000"
+              />
+            </div>
+          </div>
+
+          {/* Accent Color Selection */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <h3 className="text-lg font-bold text-primary-950 mb-4">Accent Color</h3>
+            <p className="text-gray-500 text-sm mb-4">This color is used for highlights, links, and call-to-action elements</p>
+            <div className="grid grid-cols-4 md:grid-cols-8 gap-3">
+              {accentColors.map(({ color, name }) => (
+                <button
+                  key={color}
+                  onClick={() => handleAccentColorChange(color)}
+                  className={`group relative w-full aspect-square rounded-xl shadow-md hover:scale-110 transition-all ${
+                    theme.accentColor === color ? 'ring-4 ring-offset-2 ring-gray-400' : ''
+                  }`}
+                  style={{ backgroundColor: color }}
+                  title={name}
+                >
+                  {theme.accentColor === color && (
+                    <Check className="absolute inset-0 m-auto text-white" size={24} />
+                  )}
+                  <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs text-gray-500 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                    {name}
+                  </span>
+                </button>
+              ))}
+            </div>
+            
+            {/* Custom Color Picker */}
+            <div className="mt-8 flex items-center gap-4">
+              <label className="text-sm font-medium text-gray-700">Custom Color:</label>
+              <input 
+                type="color" 
+                value={theme.accentColor}
+                onChange={(e) => handleAccentColorChange(e.target.value)}
+                className="w-12 h-12 rounded-lg cursor-pointer border-0"
+              />
+              <input 
+                type="text" 
+                value={theme.accentColor}
+                onChange={(e) => {
+                  if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) {
+                    handleAccentColorChange(e.target.value)
+                  }
+                }}
+                className="px-3 py-2 rounded-lg border border-gray-200 font-mono text-sm w-28"
+                placeholder="#000000"
+              />
+            </div>
+          </div>
+
+          {/* Logo Upload */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <h3 className="text-lg font-bold text-primary-950 mb-4">School Logo</h3>
+            <p className="text-gray-500 text-sm mb-4">Upload your school logo (PNG, JPG, or SVG, max 2MB)</p>
+            
+            <div className="flex flex-col md:flex-row items-start gap-6">
+              {/* Current Logo Preview */}
+              <div className="flex flex-col items-center gap-3">
+                <div className="w-32 h-32 rounded-2xl border-2 border-dashed border-gray-200 flex items-center justify-center overflow-hidden bg-gray-50">
+                  {theme.logo ? (
+                    <Image src={theme.logo} alt="School Logo" width={128} height={128} className="w-full h-full object-contain p-2" />
+                  ) : (
+                    <School size={48} className="text-gray-300" />
+                  )}
+                </div>
+                <span className="text-sm text-gray-500">Current Logo</span>
+              </div>
+
+              {/* Upload Controls */}
+              <div className="flex-1 space-y-4">
+                <input 
+                  type="file" 
+                  ref={fileInputRef}
+                  onChange={handleLogoUpload}
+                  accept="image/*"
+                  className="hidden"
+                />
+                
+                <div 
+                  onClick={() => fileInputRef.current?.click()}
+                  className="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center cursor-pointer hover:border-gray-300 hover:bg-gray-50 transition-colors"
+                >
+                  <Upload className="mx-auto text-gray-400 mb-3" size={32} />
+                  <p className="text-gray-600 font-medium">Click to upload or drag and drop</p>
+                  <p className="text-sm text-gray-400 mt-1">PNG, JPG, SVG up to 2MB</p>
+                </div>
+
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="px-4 py-2 text-white rounded-xl hover:opacity-90 flex items-center gap-2"
+                    style={{ backgroundColor: theme.primaryColor }}
+                  >
+                    <Upload size={18} />
+                    Upload New Logo
+                  </button>
+                  {theme.logo && (
+                    <button
+                      onClick={handleRemoveLogo}
+                      className="px-4 py-2 border border-red-200 text-red-600 rounded-xl hover:bg-red-50 flex items-center gap-2"
+                    >
+                      <Trash2 size={18} />
+                      Remove Logo
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -523,7 +806,10 @@ export default function SettingsPage() {
               <button onClick={() => setShowAddUserModal(false)} className="px-4 py-2 border border-gray-200 rounded-xl hover:bg-gray-50">
                 Cancel
               </button>
-              <button className="px-4 py-2 bg-primary-950 text-white rounded-xl hover:bg-primary-900">
+              <button 
+                className="px-4 py-2 text-white rounded-xl hover:opacity-90"
+                style={{ backgroundColor: theme.primaryColor }}
+              >
                 Create User
               </button>
             </div>

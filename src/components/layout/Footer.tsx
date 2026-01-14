@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+import Image from 'next/image'
 import {
   GraduationCap,
   MapPin,
@@ -9,6 +12,7 @@ import {
   ArrowRight,
   ChevronRight,
 } from 'lucide-react'
+import { useTheme } from '@/context/ThemeContext'
 
 const quickLinks = [
   { name: 'Home', href: '/' },
@@ -38,6 +42,8 @@ const resourceLinks = [
 ]
 
 export default function Footer() {
+  const { theme } = useTheme()
+  
   return (
     <footer className="bg-primary-950 text-white relative overflow-hidden">
       {/* Decorative Elements */}
@@ -82,10 +88,20 @@ export default function Footer() {
           <div className="lg:col-span-1">
             <div className="flex items-center gap-3 mb-6">
               <div className="p-3 bg-white/10 rounded-2xl">
-                <GraduationCap size={36} className="text-accent-gold" />
+                {theme.logo ? (
+                  <Image
+                    src={theme.logo}
+                    alt={theme.schoolName || 'Nahem Academy'}
+                    width={36}
+                    height={36}
+                    className="rounded-lg object-contain"
+                  />
+                ) : (
+                  <GraduationCap size={36} className="text-accent-gold" />
+                )}
               </div>
               <div>
-                <h3 className="text-2xl font-bold text-white">Nahem Academy</h3>
+                <h3 className="text-2xl font-bold text-white">{theme.schoolName || 'Nahem Academy'}</h3>
                 <p className="text-sm text-accent-gold font-semibold tracking-wide">QUALITY & EXCELLENCE</p>
               </div>
             </div>

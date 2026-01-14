@@ -5,6 +5,7 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import { WhatsAppButton } from '@/components/ui'
 import { AdminProvider } from '@/context/AdminContext'
+import { ThemeProvider } from '@/context/ThemeContext'
 import LiveChatWidget from '@/components/chat/LiveChatWidget'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
@@ -77,13 +78,15 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body className="font-sans min-h-screen flex flex-col">
-        <AdminProvider>
-          <Header />
-          <main className="flex-grow">{children}</main>
-          <Footer />
-          <WhatsAppButton />
-          <LiveChatWidget />
-        </AdminProvider>
+        <ThemeProvider>
+          <AdminProvider>
+            <Header />
+            <main className="flex-grow">{children}</main>
+            <Footer />
+            <WhatsAppButton />
+            <LiveChatWidget />
+          </AdminProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

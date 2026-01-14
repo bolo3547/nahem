@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Menu, X, GraduationCap, Phone, ChevronDown, MapPin, Clock, Facebook } from 'lucide-react'
+import { useTheme } from '@/context/ThemeContext'
 
 const navigation = [
   { name: 'Home', href: '/' },
@@ -36,6 +38,7 @@ const navigation = [
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const { theme } = useTheme()
 
   useEffect(() => {
     const handleScroll = () => {
@@ -102,10 +105,20 @@ export default function Header() {
                   ? 'bg-primary-950 shadow-lg' 
                   : 'bg-white/10 backdrop-blur-sm group-hover:bg-white/20'
               }`}>
-                <GraduationCap
-                  size={36}
-                  className={`transition-colors ${scrolled ? 'text-accent-gold' : 'text-white'}`}
-                />
+                {theme.logo ? (
+                  <Image
+                    src={theme.logo}
+                    alt={theme.schoolName || 'Nahem Academy'}
+                    width={36}
+                    height={36}
+                    className="rounded-lg object-contain"
+                  />
+                ) : (
+                  <GraduationCap
+                    size={36}
+                    className={`transition-colors ${scrolled ? 'text-accent-gold' : 'text-white'}`}
+                  />
+                )}
                 {/* Glow effect */}
                 <div className={`absolute inset-0 rounded-2xl transition-opacity ${
                   scrolled ? 'opacity-0' : 'opacity-0 group-hover:opacity-100'
@@ -117,7 +130,7 @@ export default function Header() {
                     scrolled ? 'text-primary-950' : 'text-white'
                   }`}
                 >
-                  Nahem Academy
+                  {theme.schoolName || 'Nahem Academy'}
                 </h1>
                 <p
                   className={`text-xs lg:text-sm font-semibold tracking-wide transition-colors ${
