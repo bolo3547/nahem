@@ -7,7 +7,8 @@ import type {
   StudentResult, 
   ChatConversation, 
   AdminUser,
-  DashboardStats 
+  DashboardStats,
+  GalleryPhoto
 } from '@/types/admin'
 
 interface AdminContextType {
@@ -41,6 +42,12 @@ interface AdminContextType {
   addConversation: (conversation: ChatConversation) => void
   addChatMessage: (conversationId: string, message: string, isAdmin: boolean, senderName: string) => void
   closeConversation: (conversationId: string) => void
+  
+  // Gallery
+  photos: GalleryPhoto[]
+  addPhoto: (photo: GalleryPhoto) => void
+  updatePhoto: (id: string, photo: GalleryPhoto) => void
+  deletePhoto: (id: string) => void
   
   // Stats
   stats: DashboardStats
@@ -194,12 +201,15 @@ const demoConversations: ChatConversation[] = [
   },
 ]
 
+const demoPhotos: GalleryPhoto[] = []
+
 export function AdminProvider({ children }: { children: ReactNode }) {
   const [admin, setAdmin] = useState<AdminUser | null>(null)
   const [enrollments, setEnrollments] = useState<Student[]>([])
   const [inquiries, setInquiries] = useState<Inquiry[]>([])
   const [results, setResults] = useState<StudentResult[]>([])
   const [conversations, setConversations] = useState<ChatConversation[]>([])
+  const [photos, setPhotos] = useState<GalleryPhoto[]>([])
 
   // Load data from localStorage on mount
   useEffect(() => {
@@ -208,12 +218,14 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     const savedInquiries = localStorage.getItem('nahem_inquiries')
     const savedResults = localStorage.getItem('nahem_results')
     const savedConversations = localStorage.getItem('nahem_conversations')
+    const savedPhotos = localStorage.getItem('nahem_photos')
 
     if (savedAdmin) setAdmin(JSON.parse(savedAdmin))
     setEnrollments(savedEnrollments ? JSON.parse(savedEnrollments) : demoEnrollments)
     setInquiries(savedInquiries ? JSON.parse(savedInquiries) : demoInquiries)
     setResults(savedResults ? JSON.parse(savedResults) : demoResults)
     setConversations(savedConversations ? JSON.parse(savedConversations) : demoConversations)
+    setPhotos(savedPhotos ? JSON.parse(savedPhotos) : demoPhotos)
   }, [])
 
   // Save data to localStorage
@@ -222,7 +234,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     if (inquiries.length > 0) localStorage.setItem('nahem_inquiries', JSON.stringify(inquiries))
     if (results.length > 0) localStorage.setItem('nahem_results', JSON.stringify(results))
     if (conversations.length > 0) localStorage.setItem('nahem_conversations', JSON.stringify(conversations))
-  }, [enrollments, inquiries, results, conversations])
+    localStorage.setItem('nahem_photos', JSON.stringify(photos))
+  }, [enrollments, inquiries, results, conversations, photos])
 
   const login = async (username: string, password: string): Promise<boolean> => {
     // Demo authentication - in production, this would call an API
@@ -348,12 +361,25 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     )
   }
 
+  const addPhoto = (photo: GalleryPhoto) => {
+    setPhotos(prev => [photo, ...prev])
+  }
+
+  const updatePhoto = (id: string, photo: GalleryPhoto) => {
+    setPhotos(prev => prev.map(p => p.id === id ? photo : p))
+  }
+
+  const deletePhoto = (id: string) => {
+    setPhotos(prev => prev.filter(p => p.id !== id))
+  }
+
   const stats: DashboardStats = {
     totalEnrollments: enrollments.length,
     pendingEnrollments: enrollments.filter(e => e.status === 'pending').length,
     newInquiries: inquiries.filter(i => i.status === 'new').length,
     activeChats: conversations.filter(c => c.status === 'active').length,
     totalStudents: enrollments.filter(e => e.status === 'approved').length,
+    totalPhotos: photos.length,
   }
 
   return (
@@ -380,6 +406,10 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         addConversation,
         addChatMessage,
         closeConversation,
+        photos,
+        addPhoto,
+        updatePhoto,
+        deletePhoto,
         stats,
       }}
     >

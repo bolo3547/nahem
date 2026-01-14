@@ -107,4 +107,15 @@ export interface DashboardStats {
   newInquiries: number
   activeChats: number
   totalStudents: number
+  totalPhotos: number
+}
+
+export interface GalleryPhoto {
+  id: string
+  title: string
+  description: string
+  category: string
+  imageUrl: string // Base64 data URL for demo, would be cloud URL in production
+  uploadedAt: string
+  uploadedBy: string
 }
