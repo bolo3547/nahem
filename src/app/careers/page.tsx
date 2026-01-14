@@ -162,6 +162,13 @@ export default function CareersPage() {
                 </div>
               </div>
               <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/careers/apply"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-accent-gold text-white rounded-xl font-semibold hover:bg-amber-500 transition-all duration-300 shadow-lg"
+                >
+                  Apply Online
+                  <ArrowRight size={18} />
+                </Link>
                 <a
                   href="#vacancies"
                   className="inline-flex items-center gap-2 px-6 py-3 bg-primary-950 text-white rounded-xl font-semibold hover:bg-primary-800 transition-all duration-300 shadow-lg"
@@ -353,21 +360,21 @@ export default function CareersPage() {
                 {[
                   {
                     step: 1,
-                    title: 'Contact the School',
-                    desc: 'Call or WhatsApp us to express your interest and inquire about the position.',
-                    color: 'from-blue-500 to-indigo-600',
+                    title: 'Apply Online',
+                    desc: 'Fill out our online application form with your details, qualifications, and upload your CV.',
+                    color: 'from-accent-gold to-amber-600',
                   },
                   {
                     step: 2,
-                    title: 'Submit Your Documents',
-                    desc: 'Bring your CV, certificates, and NRC to the school office or send via WhatsApp.',
-                    color: 'from-violet-500 to-purple-600',
+                    title: 'Application Review',
+                    desc: 'Our HR team will review your application and documents within 5-7 business days.',
+                    color: 'from-blue-500 to-indigo-600',
                   },
                   {
                     step: 3,
                     title: 'Interview Process',
-                    desc: 'Shortlisted candidates will be invited for an interview at the school.',
-                    color: 'from-accent-gold to-amber-600',
+                    desc: 'Shortlisted candidates will be contacted for an interview at the school.',
+                    color: 'from-violet-500 to-purple-600',
                   },
                 ].map((item) => (
                   <div key={item.step} className="flex items-start gap-5 group">
@@ -388,13 +395,13 @@ export default function CareersPage() {
 
               {/* Contact Methods */}
               <div className="mt-10 flex flex-col sm:flex-row gap-4">
-                <a
-                  href="tel:+260000000000"
-                  className="inline-flex items-center justify-center gap-3 px-6 py-4 bg-primary-950 text-white rounded-xl font-semibold hover:bg-primary-800 transition-all duration-300 shadow-lg hover:shadow-xl"
+                <Link
+                  href="/careers/apply"
+                  className="inline-flex items-center justify-center gap-3 px-6 py-4 bg-accent-gold text-white rounded-xl font-semibold hover:bg-amber-500 transition-all duration-300 shadow-lg hover:shadow-xl"
                 >
-                  <Phone size={20} />
-                  Call: +260 XXX XXX XXX
-                </a>
+                  <Briefcase size={20} />
+                  Apply Online Now
+                </Link>
                 <a
                   href="https://wa.me/260000000000"
                   target="_blank"
@@ -471,14 +478,14 @@ export default function CareersPage() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a
-                href="tel:+260000000000"
+              <Link
+                href="/careers/apply"
                 className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-accent-gold text-white rounded-xl font-semibold text-lg hover:bg-amber-500 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-1"
               >
-                <Phone size={20} />
-                Call to Apply
+                <Briefcase size={20} />
+                Apply Online
                 <ArrowRight size={18} />
-              </a>
+              </Link>
               <a
                 href="https://wa.me/260000000000"
                 target="_blank"

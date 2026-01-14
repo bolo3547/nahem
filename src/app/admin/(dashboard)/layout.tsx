@@ -21,6 +21,7 @@ import {
   BookOpen,
   Home,
   ImageIcon,
+  Briefcase,
 } from 'lucide-react'
 
 type Admin = {
@@ -35,6 +36,7 @@ const navItems = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/students', label: 'Students', icon: Users },
   { href: '/admin/enrollments', label: 'Enrollments', icon: GraduationCap },
+  { href: '/admin/applications', label: 'Job Applications', icon: Briefcase },
   { href: '/admin/results', label: 'Results', icon: FileText },
   { href: '/admin/gallery', label: 'Gallery', icon: ImageIcon },
   { href: '/admin/fees', label: 'Fee Management', icon: DollarSign },
