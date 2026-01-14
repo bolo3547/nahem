@@ -20,6 +20,7 @@ import {
   DollarSign,
   BookOpen,
   Home,
+  ImageIcon,
 } from 'lucide-react'
 
 type Admin = {
@@ -35,6 +36,7 @@ const navItems = [
   { href: '/admin/students', label: 'Students', icon: Users },
   { href: '/admin/enrollments', label: 'Enrollments', icon: GraduationCap },
   { href: '/admin/results', label: 'Results', icon: FileText },
+  { href: '/admin/gallery', label: 'Gallery', icon: ImageIcon },
   { href: '/admin/fees', label: 'Fee Management', icon: DollarSign },
   { href: '/admin/announcements', label: 'Announcements', icon: Bell },
   { href: '/admin/messages', label: 'Messages', icon: MessageSquare },
